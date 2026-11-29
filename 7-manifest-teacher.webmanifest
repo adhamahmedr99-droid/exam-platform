@@ -1,0 +1,40 @@
+{
+  "name": "مِداد — مدرس",
+  "short_name": "مِداد مدرس",
+  "description": "مِداد: منصة امتحانات إلكترونية — امتحانات بتصحيح تلقائي، أكواد طلبة، نتايج، تحليلات، وفيديوهات شرح.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?app=teacher#/teacher",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF3E3",
+  "theme_color": "#FBF3E3",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "./?app=teacher"
+}
