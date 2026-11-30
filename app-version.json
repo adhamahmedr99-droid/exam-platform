@@ -21,6 +21,20 @@
   "student": {
     "versionCode": 7,
     "versionName": "3.2",
-    "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.2/student-app-v3.2-arm64.apk"
+    "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.2/student-app-v3.2-arm64.apk",
+    "abis": {
+      "armeabi-v7a": {
+        "versionCode": 7020,
+        "versionName": "4.2.0",
+        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.2.0/student-arm32-v4.2.0.apk",
+        "sha256": "32161ce14460752b82ba1b23d356e08a28c72098a4e2b02bcfadad880c22dd4b"
+      },
+      "arm64-v8a": {
+        "versionCode": 8020,
+        "versionName": "4.2.0",
+        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.2.0/student-arm64-v4.2.0.apk",
+        "sha256": "0fc1b7a3d9417a6e1da25ba047d0fc4b07ecd6d91595643af5263665cc4adaa3"
+      }
+    }
   }
 }
