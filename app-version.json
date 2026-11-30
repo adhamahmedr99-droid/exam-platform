@@ -5,16 +5,16 @@
     "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.4/teacher-app-v3.4-arm32.apk",
     "abis": {
       "armeabi-v7a": {
-        "versionCode": 7013,
-        "versionName": "4.1.0",
-        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.0/teacher-arm32-v4.1.0.apk",
-        "sha256": "7607ffbb273b0e17b77663a7a6c60225c541f525f6003db5e6fff08cdca797f3"
+        "versionCode": 7014,
+        "versionName": "4.1.1",
+        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.1/teacher-arm32-v4.1.1.apk",
+        "sha256": "9db74c2b7509efd711a3461984fc0325edcaecee9bfd020efbb80d1737938d2b"
       },
       "arm64-v8a": {
-        "versionCode": 8013,
-        "versionName": "4.1.0",
-        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.0/teacher-arm64-v4.1.0.apk",
-        "sha256": "a46ac598d2e3c16280451c666d98be14144842084bcd4816e6de0da17fa57841"
+        "versionCode": 8014,
+        "versionName": "4.1.1",
+        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.1/teacher-arm64-v4.1.1.apk",
+        "sha256": "b1895d416dd66aef956af8e31dea430cfef25f9201e4d492858320fbf98a8b0d"
       }
     }
   },
