@@ -11,10 +11,10 @@
         "sha256": "1c14f7b5313798421007a4c2840ed3908005fcc4398bcfe5a186423065853d38"
       },
       "arm64-v8a": {
-        "versionCode": 8014,
-        "versionName": "4.1.1",
-        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.1/teacher-arm64-v4.1.1.apk",
-        "sha256": "b1895d416dd66aef956af8e31dea430cfef25f9201e4d492858320fbf98a8b0d"
+        "versionCode": 8015,
+        "versionName": "4.1.2",
+        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.2/teacher-arm64-v4.1.2.apk",
+        "sha256": "3d9d81def62899595656c17f9f6d5cdd411dea8c595b4c9f45818bfd6178f9d8"
       }
     }
   },
