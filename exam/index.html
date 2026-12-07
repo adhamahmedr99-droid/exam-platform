@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4E6">
+<title>بوابة الامتحانات - مداد</title>
+<style>
+  :root{
+    --bg:#FBF4E6; --card:#fff; --ink:#241E1A; --ink2:#5C5247; --muted:#8A7F6D;
+    --teal:#1F6F5E; --teal-soft:#EAF7F5; --line:#E4D8C2; --navy:#241E1A;
+    --warn:#9A6A12; --warnbg:#FBF0D9; --ok:#2F8F5B; --okbg:#EAF4EE; --danger:#B3261E;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:16px;line-height:1.7}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px 32px}
+  .card{background:var(--card);border-radius:18px;padding:20px;border:1px solid var(--line)}
+  h1{font-size:21px;font-weight:800;text-align:center;margin:18px 0 6px}
+  .sub{color:var(--muted);text-align:center;font-size:13.5px;margin:0 0 18px}
+  input[type=text],textarea{width:100%;border:1.6px solid var(--line);border-radius:14px;
+    padding:13px 14px;font:inherit;background:#fff;color:var(--ink)}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--teal)}
+  #code{text-align:center;font-size:22px;letter-spacing:4px;font-weight:800;direction:ltr}
+  button{font:inherit;font-weight:800;border:none;border-radius:14px;padding:14px 18px;
+    width:100%;cursor:pointer;background:var(--navy);color:#fff}
+  button:disabled{opacity:.5}
+  button.ghost{background:transparent;color:var(--ink2);border:1.6px solid var(--line)}
+  .row{display:flex;gap:10px}
+  .row>button{flex:1}
+  .row .grow{flex:2}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+  .kv span:first-child{color:var(--muted)}
+  .kv span:last-child{font-weight:700}
+  .motivation{background:var(--teal-soft);color:#0F766E;border-radius:14px;padding:14px;
+    font-size:13.5px;text-align:center;margin:12px 0}
+  .banner{background:var(--warnbg);color:var(--warn);font-size:12.5px;font-weight:700;
+    padding:8px 14px;display:flex;gap:6px;align-items:center;justify-content:center;
+    border-radius:10px;margin-top:10px}
+  .banner.danger{background:var(--teal);color:#fff}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 0 6px;font-size:14px;font-weight:800}
+  .timer{background:#fff;border:2px solid var(--navy);border-radius:20px;padding:4px 12px;
+    font-variant-numeric:tabular-nums;font-weight:900}
+  .timer.warn{background:#F6D9A8}
+  .timer.low{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .bar{height:7px;background:#EADFC9;border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--teal);width:0;transition:width .25s}
+  .who{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);
+    padding:8px 0;flex-wrap:wrap}
+  .pill{background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:11.5px}
+  .qtext{font-size:18px;font-weight:800;margin:0 0 4px}
+  .qpts{font-size:12px;color:var(--muted);margin:0 0 16px}
+  .opt{display:flex;align-items:center;gap:12px;border:2px solid var(--navy);border-radius:16px;
+    padding:12px 14px;margin-bottom:10px;background:#fff;cursor:pointer;font-weight:700}
+  .opt.sel{background:#DCEBE2;box-shadow:3px 3px 0 var(--navy)}
+  .opt .idx{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border:2px solid var(--navy);
+    border-radius:10px;background:#F7F0E1;font-weight:900;font-size:14px}
+  .opt.sel .idx{background:var(--navy);color:#fff}
+  .navbtns{display:flex;gap:10px;padding-top:14px}
+  .save{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:6px 0}
+  .save.ok{color:var(--ok)} .save.err{color:var(--danger)}
+  .sheet{position:fixed;inset:0;background:rgba(36,30,26,.45);display:none;align-items:flex-end;z-index:20}
+  .sheet.open{display:flex}
+  .sheet .inner{background:#fff;border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:520px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0}
+  .grid b{display:grid;place-items:center;height:46px;border-radius:10px;border:1.6px solid var(--line);
+    background:#fff;color:var(--ink2);font-size:14px;cursor:pointer}
+  .grid b.ans{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+  .grid b.cur{background:var(--navy);border-color:var(--navy);color:#fff}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--ink2);flex-wrap:wrap}
+  .legend i{display:inline-block;width:13px;height:13px;border-radius:4px;border:1.5px solid;margin-inline-end:5px;vertical-align:-2px}
+  .result{text-align:center}
+  .score{font-size:44px;font-weight:900;color:var(--teal);line-height:1.2}
+  .toast{position:fixed;inset-inline:16px;bottom:20px;background:var(--navy);color:#fff;
+    padding:13px 16px;border-radius:14px;font-size:13.5px;display:none;z-index:40}
+  .toast.show{display:block}
+  .hidden{display:none!important}
+  .err{background:#FCEBEA;color:var(--danger);border-radius:12px;padding:12px;font-size:13px;margin-top:12px}
+  .spin{width:18px;height:18px;border:3px solid #fff6;border-top-color:#fff;border-radius:50%;
+    display:inline-block;animation:s .8s linear infinite;vertical-align:-3px;margin-inline-end:8px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="screen-code">
+    <h1>بوابة الامتحانات</h1>
+    <p class="sub">اكتب الكود اللي المدرس بعتهولك</p>
+    <div class="card">
+      <input id="code" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX">
+      <div style="height:12px"></div>
+      <button id="btn-redeem">دخول</button>
+      <div id="code-err" class="err hidden"></div>
+    </div>
+  </section>
+
+  <section id="screen-intro" class="hidden">
+    <h1 id="i-title"></h1>
+    <p class="sub" id="i-sub"></p>
+    <div class="card">
+      <div class="kv"><span>الطالب</span><span id="i-student"></span></div>
+      <div class="kv"><span>عدد الأسئلة</span><span id="i-count"></span></div>
+      <div class="kv"><span>المدة</span><span id="i-dur"></span></div>
+      <div class="kv"><span>نسبة النجاح</span><span id="i-pass"></span></div>
+      <div class="kv" id="i-attempt-row"><span>المحاولة</span><span id="i-attempt"></span></div>
+    </div>
+    <div class="motivation hidden" id="i-motivation"></div>
+    <p class="sub" style="margin:14px 0">بالتوفيق يا بطل! خد نفسك وركّز.</p>
+    <button id="btn-start">ابدأ الامتحان</button>
+  </section>
+
+  <section id="screen-exam" class="hidden">
+    <div class="topbar">
+      <div id="x-pos">سؤال 1 من 1</div>
+      <div class="row" style="gap:8px;align-items:center">
+        <button class="ghost" id="btn-map" style="width:auto;padding:8px 12px;font-size:13px">خريطة الأسئلة</button>
+        <div class="timer" id="x-timer">00:00</div>
+      </div>
+    </div>
+    <div class="who">
+      <span>👤 <b id="x-student"></b></span>
+      <span class="pill" id="x-attempt"></span>
+      <span id="x-answered"></span>
+    </div>
+    <div class="bar"><i id="x-bar"></i></div>
+    <div id="x-warn" class="banner hidden"></div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <p class="qtext" id="x-qtext"></p>
+      <p class="qpts" id="x-qpts"></p>
+      <div id="x-answer"></div>
+    </div>
+    <div class="save" id="x-save"></div>
+    <div class="navbtns">
+      <button class="ghost" id="btn-prev">السابق</button>
+      <button class="grow" id="btn-next">اللي بعده</button>
+    </div>
+  </section>
+
+  <section id="screen-result" class="hidden">
+    <h1 id="r-title">تم التسليم</h1>
+    <p class="sub" id="r-sub"></p>
+    <div class="card result">
+      <div id="r-score-wrap" class="hidden">
+        <div class="score" id="r-score"></div>
+        <div class="sub" id="r-detail"></div>
+      </div>
+      <p id="r-note" style="font-size:13.5px;color:var(--ink2);margin:0"></p>
+    </div>
+  </section>
+
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="inner">
+    <div style="font-weight:800;font-size:16px">خريطة الأسئلة</div>
+    <div class="sub" style="text-align:start;margin:2px 0 0" id="m-count"></div>
+    <div class="grid" id="m-grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--okbg);border-color:var(--ok)"></i>متجاوب</span>
+      <span><i style="background:#fff;border-color:var(--line)"></i>مش متجاوب</span>
+      <span><i style="background:var(--navy);border-color:var(--navy)"></i>السؤال الحالي</span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var SB = "https://lrlwdktnlmfxhpwcnskn.supabase.co";
+  var KEY = "sb_publishable_nPTht0gtZDeKzJH1J4NpTA_Pfb-jbam";
+
+  var state = { data:null, qs:[], answers:{}, idx:0, endAt:0, timer:null, warned:false, submitting:false, startedAt:0 };
+
+  function $(id){ return document.getElementById(id); }
+  function show(id){
+    ["screen-code","screen-intro","screen-exam","screen-result"].forEach(function(s){
+      $(s).classList.toggle("hidden", s !== id);
+    });
+    window.scrollTo(0,0);
+  }
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 3800);
+  }
+  function rpc(fn, body){
+    return fetch(SB + "/rest/v1/rpc/" + fn, {
+      method:"POST",
+      headers:{ "apikey":KEY, "Authorization":"Bearer "+KEY, "Content-Type":"application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error(r.status + " " + t); });
+      return r.json();
+    });
+  }
+  var AR = ["أ","ب","ج","د","هـ","و"];
+  function fmtDur(m){ m = m || 0; return m >= 60 ? (Math.floor(m/60) + " ساعة " + (m%60 ? (m%60) + " دقيقة" : "")).trim() : m + " دقيقة"; }
+
+  var BLOCKED = {
+    invalid_code:      ["الكود مش مظبوط", "اتأكد من الكود اللي المدرس بعتهولك وجرّب تاني."],
+    not_published:     ["الامتحان لسه مش متاح", "المدرس لسه ما نشرش الامتحان ده. استنى لحد ما يفتحه."],
+    not_yet:           ["الامتحان لسه ما بدأش", "الامتحان هيفتح في المعاد اللي حدده مدرسك."],
+    expired:           ["وقت الامتحان خلص", "الوقت المتاح للامتحان ده انتهى. كلم مدرسك."],
+    already_completed: ["الكود اتستخدم", "الكود ده اتستخدم وخلاص. كلم مدرسك لو في غلط."],
+    wrong_track:       ["الامتحان مش لشعبتك", "الامتحان ده معمول لشعبة تانية. كلم مدرسك."],
+    not_in_group:      ["انت مش في المجموعة", "الامتحان ده لمجموعة معينة مش انت ضمنها. كلم مدرسك يضيفك."],
+    student_inactive:  ["حسابك موقوف", "حسابك عند المدرس موقوف دلوقتي. كلم مدرسك."],
+    time_expired:      ["الوقت خلص", "الوقت المتاح للامتحان انتهى، واتسلم اللي اتحفظ."]
+  };
+  function blockedText(r){
+    var e = String((r && r.error) || "");
+    if(e === "wrong_grade"){
+      var eg = r.exam_grade || "", sg = r.student_grade || "";
+      return ["الامتحان مش لصفك",
+        sg ? ("انت مسجل في " + sg + "، والامتحان ده لـ " + eg + ". مينفعش تدخل امتحان صف تاني. كلم مدرسك لو في غلط في تسجيلك.")
+           : "الامتحان ده معمول لصف تاني. راجع مع مدرسك."];
+    }
+    if(e === "attempts_exhausted"){
+      return ["خلاص، مفيش محاولات",
+        "استنفدت عدد المحاولات المسموح بيها في الامتحان ده (" + (r.used||"?") + " من " + (r.allowed||"?") + "). كلم مدرسك لو محتاج محاولة زيادة."];
+    }
+    return BLOCKED[e] || ["حصلت مشكلة", "جرّب تاني بعد شوية، ولو المشكلة فضلت كلم مدرسك."];
+  }
+
+  function redeem(token){
+    token = (token || "").trim().toUpperCase();
+    if(!token){ showCodeError("اكتب الكود الأول"); return; }
+    var btn = $("btn-redeem");
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>بيدخل…';
+    $("code-err").classList.add("hidden");
+    rpc("redeem_code_v2", { p_token: token }).then(function(r){
+      btn.disabled = false; btn.textContent = "دخول";
+      if(!r || r.ok !== true){
+        var b = blockedText(r || {});
+        showCodeError(b[0] + ": " + b[1]);
+        return;
+      }
+      state.data = r;
+      try { history.replaceState(null, "", "?code=" + encodeURIComponent(token)); } catch(_) {}
+      renderIntro();
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "دخول";
+      showCodeError("مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.");
+      if(window.console) console.error(err);
+    });
+  }
+  function showCodeError(msg){ var e = $("code-err"); e.textContent = msg; e.classList.remove("hidden"); }
+
+  function renderIntro(){
+    var d = state.data, ex = d.exam || {};
+    $("i-title").textContent = ex.title || "";
+    $("i-sub").textContent = [ex.subject, ex.grade].filter(Boolean).join(" · ") || "امتحان إلكتروني";
+    $("i-student").textContent = d.student || "";
+    $("i-count").textContent = (d.questions || []).length;
+    $("i-dur").textContent = fmtDur(ex.duration_min);
+    $("i-pass").textContent = (ex.pass_pct || 50) + "%";
+    if(d.attempt){
+      $("i-attempt-row").classList.remove("hidden");
+      $("i-attempt").textContent = d.attempt.no + " من " + d.attempt.allowed;
+    } else { $("i-attempt-row").classList.add("hidden"); }
+    var mot = (ex.motivation || "").trim();
+    var mEl = $("i-motivation");
+    if(mot){ mEl.textContent = mot; mEl.classList.remove("hidden"); } else { mEl.classList.add("hidden"); }
+    show("screen-intro");
+  }
+
+  function startExam(){
+    var d = state.data, ex = d.exam || {};
+    state.qs = (d.questions || []).slice();
+    if(ex.shuffle_q === true){ state.qs.sort(function(){ return Math.random() - 0.5; }); }
+    state.answers = {};
+    var saved = d.saved || {};
+    Object.keys(saved).forEach(function(k){ if(saved[k] !== null && saved[k] !== undefined) state.answers[k] = saved[k]; });
+    state.idx = 0;
+    state.startedAt = Date.parse(ex.started_at || new Date().toISOString());
+    var durSec = (ex.duration_min || 15) * 60;
+    state.endAt = state.startedAt + durSec * 1000;
+    $("x-student").textContent = d.student || "";
+    $("x-attempt").textContent = d.attempt ? ("محاولة " + d.attempt.no + " من " + d.attempt.allowed) : "";
+    show("screen-exam");
+    renderQuestion();
+    tick();
+    state.timer = setInterval(tick, 1000);
+  }
+
+  function remainingSec(){ return Math.max(0, Math.round((state.endAt - Date.now())/1000)); }
+
+  function tick(){
+    var s = remainingSec();
+    var mm = String(Math.floor(s/60)).padStart(2,"0"), ss = String(s%60).padStart(2,"0");
+    var t = $("x-timer");
+    t.textContent = mm + ":" + ss;
+    t.className = "timer" + (s <= 60 ? " low" : (s <= 300 ? " warn" : ""));
+    var w = $("x-warn");
+    if(s <= 300){
+      w.classList.remove("hidden");
+      w.classList.toggle("danger", s <= 60);
+      w.textContent = s <= 60 ? "فاضل أقل من دقيقة! سلّم حالًا." : ("فاضل " + Math.ceil(s/60) + " دقايق على آخر الوقت.");
+      if(!state.warned && s > 60){ state.warned = true; toast("فاضل 5 دقايق على آخر الوقت. راجع إجاباتك."); }
+    } else { w.classList.add("hidden"); }
+    if(s <= 0){ clearInterval(state.timer); submit(true); }
+  }
+
+  function answeredCount(){
+    return state.qs.filter(function(q){
+      var a = state.answers[q.id];
+      return a !== undefined && a !== null && String(a).trim() !== "";
+    }).length;
+  }
+
+  function renderQuestion(){
+    var q = state.qs[state.idx];
+    $("x-pos").textContent = "سؤال " + (state.idx + 1) + " من " + state.qs.length;
+    $("x-qtext").textContent = q.text || "";
+    $("x-qpts").textContent = (q.points || 1) + " درجة";
+    var box = $("x-answer"); box.innerHTML = "";
+    if(q.type === "mcq" || q.type === "tf"){
+      var choices = q.choices || [];
+      choices.forEach(function(c, i){
+        var el = document.createElement("div");
+        el.className = "opt" + (String(state.answers[q.id]) === String(i) ? " sel" : "");
+        var idx = document.createElement("span");
+        idx.className = "idx";
+        idx.textContent = i < 4 ? AR[i] : String(i + 1);
+        var txt = document.createElement("span");
+        txt.textContent = c;
+        el.appendChild(idx); el.appendChild(txt);
+        el.addEventListener("click", function(){ pick(q, i); });
+        box.appendChild(el);
+      });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.rows = q.type === "essay" ? 6 : 2;
+      ta.placeholder = q.type === "essay" ? "اكتب إجابتك بالتفصيل..." : "اكتب إجابتك...";
+      ta.value = state.answers[q.id] != null ? String(state.answers[q.id]) : "";
+      var h;
+      ta.addEventListener("input", function(){
+        state.answers[q.id] = ta.value;
+        updateProgress();
+        clearTimeout(h); h = setTimeout(function(){ save(q.id, ta.value); }, 700);
+      });
+      box.appendChild(ta);
+    }
+    $("btn-prev").style.display = state.idx === 0 ? "none" : "block";
+    var last = state.idx === state.qs.length - 1;
+    $("btn-next").textContent = last ? "تسليم الامتحان" : "اللي بعده";
+    updateProgress();
+  }
+
+  function updateProgress(){
+    var n = state.qs.length, a = answeredCount();
+    $("x-bar").style.width = n ? (100*a/n) + "%" : "0";
+    $("x-answered").textContent = "جاوبت " + a + " من " + n;
+  }
+
+  function pick(q, i){
+    state.answers[q.id] = i;
+    renderQuestion();
+    save(q.id, i);
+  }
+
+  var saveTimer = null;
+  function save(qid, val){
+    var note = $("x-save");
+    note.className = "save"; note.textContent = "جاري الحفظ…";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      rpc("save_answer", { p_session: state.data.session_id, p_question: qid, p_answer: val })
+        .then(function(r){
+          if(r && r.rejected === "time_expired"){
+            note.className = "save err"; note.textContent = "الوقت خلص، بنسلّم اللي اتحفظ.";
+            if(!state.submitting) submit(true);
+            return;
+          }
+          if(r && r.ok === false){
+            note.className = "save err"; note.textContent = "مشكلة في الحفظ، اتأكد من النت";
+            return;
+          }
+          note.className = "save ok"; note.textContent = "✓ اتحفظت";
+        })
+        .catch(function(){ note.className = "save err"; note.textContent = "مشكلة في الحفظ، اتأكد من النت"; });
+    }, 250);
+  }
+
+  function openMap(){
+    var a = answeredCount();
+    $("m-count").textContent = "جاوبت " + a + " من " + state.qs.length;
+    var g = $("m-grid"); g.innerHTML = "";
+    state.qs.forEach(function(q, i){
+      var b = document.createElement("b");
+      b.textContent = i + 1;
+      var ans = state.answers[q.id] !== undefined && state.answers[q.id] !== null && String(state.answers[q.id]).trim() !== "";
+      if(ans) b.classList.add("ans");
+      if(i === state.idx) b.classList.add("cur");
+      b.addEventListener("click", function(){ $("sheet").classList.remove("open"); state.idx = i; renderQuestion(); });
+      g.appendChild(b);
+    });
+    $("sheet").classList.add("open");
+  }
+
+  function confirmSubmit(){
+    var a = answeredCount(), n = state.qs.length;
+    var msg = "جاوبت " + a + " من " + n + " سؤال.";
+    if(a < n) msg += "\nفاضل " + (n - a) + " سؤال مش متجاوب، ولو سلّمت دلوقتي هيتحسبوا غلط.";
+    msg += "\n\nمش هتقدر ترجع بعد التسليم. تسلّم؟";
+    if(window.confirm(msg)) submit(false);
+  }
+
+  function submit(auto){
+    if(state.submitting) return;
+    state.submitting = true;
+    clearInterval(state.timer);
+    rpc("submit_exam", { p_session: state.data.session_id, p_time_sec: 0, p_auto: !!auto })
+      .then(function(r){
+        if(r && r.ok === false && r.error === "already_submitted"){
+          $("r-title").textContent = "اتسلّم قبل كده";
+          $("r-note").textContent = "الامتحان ده اتسلّم خلاص. كلم مدرسك لو محتاج تعرف نتيجتك.";
+          $("r-score-wrap").classList.add("hidden");
+          show("screen-result");
+          return;
+        }
+        renderResult(r || {});
+      })
+      .catch(function(){
+        state.submitting = false;
+        toast("مش قادر أسلّم، اتأكد من النت. بنحاول تاني…");
+        setTimeout(function(){ submit(true); }, 8000);
+      });
+  }
+
+  function renderResult(r){
+    var ex = (state.data && state.data.exam) || {};
+    $("r-title").textContent = "تم التسليم";
+    $("r-sub").textContent = ex.title || "";
+    var showScore = r.show === true || r.show === undefined;
+    if(showScore && r.score !== undefined && r.total !== undefined){
+      $("r-score-wrap").classList.remove("hidden");
+      $("r-score").textContent = r.score + " / " + r.total;
+      var line = "صح " + (r.correct || 0) + " من " + (r.n_auto || 0);
+      if(r.essay_pending) line += " · في أسئلة مقالية بتتصحح يدوي";
+      $("r-detail").textContent = line;
+      $("r-note").textContent = "إجاباتك وصلت لمدرسك. بالتوفيق!";
+    } else {
+      $("r-score-wrap").classList.add("hidden");
+      $("r-note").textContent = "إجاباتك وصلت لمدرسك. النتيجة هتظهرلك لما المدرس يفتحها.";
+    }
+    show("screen-result");
+  }
+
+  $("btn-redeem").addEventListener("click", function(){ redeem($("code").value); });
+  $("code").addEventListener("keydown", function(e){ if(e.key === "Enter") redeem($("code").value); });
+  $("btn-start").addEventListener("click", startExam);
+  $("btn-prev").addEventListener("click", function(){ if(state.idx > 0){ state.idx--; renderQuestion(); } });
+  $("btn-next").addEventListener("click", function(){
+    if(state.idx < state.qs.length - 1){ state.idx++; renderQuestion(); }
+    else { confirmSubmit(); }
+  });
+  $("btn-map").addEventListener("click", openMap);
+  $("sheet").addEventListener("click", function(e){ if(e.target === $("sheet")) $("sheet").classList.remove("open"); });
+  window.addEventListener("beforeunload", function(e){
+    if(state.timer && !state.submitting){ e.preventDefault(); e.returnValue = ""; }
+  });
+
+  var urlCode = new URLSearchParams(location.search).get("code");
+  if(urlCode){ $("code").value = urlCode; redeem(urlCode); }
+})();
+</script>
+</body>
+</html>
