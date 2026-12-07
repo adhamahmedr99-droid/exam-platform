@@ -363,27 +363,38 @@
     save(q.id, i);
   }
 
-  var saveTimer = null;
+  var saveTimers = {}, pending = {}, inflight = [];
+  function sendSave(qid, val){
+    delete saveTimers[qid]; delete pending[qid];
+    var note = $("x-save");
+    var p = rpc("save_answer", { p_session: state.data.session_id, p_question: qid, p_answer: val })
+      .then(function(r){
+        if(r && r.rejected === "time_expired"){
+          note.className = "save err"; note.textContent = "الوقت خلص، بنسلّم اللي اتحفظ.";
+          if(!state.submitting) submit(true);
+          return;
+        }
+        if(r && r.ok === false){
+          note.className = "save err"; note.textContent = "مشكلة في الحفظ، اتأكد من النت";
+          return;
+        }
+        note.className = "save ok"; note.textContent = "✓ اتحفظت";
+      })
+      .catch(function(){ note.className = "save err"; note.textContent = "مشكلة في الحفظ، اتأكد من النت"; });
+    p.then(function(){ var i = inflight.indexOf(p); if(i >= 0) inflight.splice(i, 1); });
+    inflight.push(p);
+    return p;
+  }
   function save(qid, val){
     var note = $("x-save");
     note.className = "save"; note.textContent = "جاري الحفظ…";
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(function(){
-      rpc("save_answer", { p_session: state.data.session_id, p_question: qid, p_answer: val })
-        .then(function(r){
-          if(r && r.rejected === "time_expired"){
-            note.className = "save err"; note.textContent = "الوقت خلص، بنسلّم اللي اتحفظ.";
-            if(!state.submitting) submit(true);
-            return;
-          }
-          if(r && r.ok === false){
-            note.className = "save err"; note.textContent = "مشكلة في الحفظ، اتأكد من النت";
-            return;
-          }
-          note.className = "save ok"; note.textContent = "✓ اتحفظت";
-        })
-        .catch(function(){ note.className = "save err"; note.textContent = "مشكلة في الحفظ، اتأكد من النت"; });
-    }, 250);
+    pending[qid] = val;
+    clearTimeout(saveTimers[qid]);
+    saveTimers[qid] = setTimeout(function(){ sendSave(qid, pending[qid]); }, 250);
+  }
+  function flushSaves(){
+    Object.keys(pending).forEach(function(qid){ clearTimeout(saveTimers[qid]); sendSave(qid, pending[qid]); });
+    return Promise.all(inflight.slice());
   }
 
   function openMap(){
@@ -414,7 +425,10 @@
     if(state.submitting) return;
     state.submitting = true;
     clearInterval(state.timer);
-    rpc("submit_exam", { p_session: state.data.session_id, p_time_sec: 0, p_auto: !!auto })
+    flushSaves()
+      .then(function(){
+        return rpc("submit_exam", { p_session: state.data.session_id, p_time_sec: 0, p_auto: !!auto });
+      })
       .then(function(r){
         if(r && r.ok === false && r.error === "already_submitted"){
           $("r-title").textContent = "اتسلّم قبل كده";
