@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B1512">
+<title>متابعة الطالب · مداد</title>
+<style>
+  :root{--bg:#FBEFE6;--card:#fff;--ink:#1B1512;--ink2:#6B5A50;--line:#EAD9CC;--teal:#0F766E;--rose:#C2555B;--danger:#B4232A}
+  @media (prefers-color-scheme: dark){:root{--bg:#141110;--card:#1F1A17;--ink:#F1E8DC;--ink2:#B7A697;--line:#2E2621;--teal:#7FD1C4}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+  .brand{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:13px;letter-spacing:2px}
+  h1{font-size:22px;margin:10px 0 2px}
+  .sub{color:var(--ink2);font-size:14px;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .kid{font-size:17px;font-weight:700;margin:0}
+  .tail{color:var(--ink2);font-size:13px}
+  .exam{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  .exam:first-of-type{border-top:none;margin-top:6px;padding-top:0}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .title{font-weight:600;font-size:15px}
+  .score{font-weight:800;font-size:17px;color:var(--teal)}
+  .meta{color:var(--ink2);font-size:12.5px;margin-top:2px}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(15,118,110,.12);color:var(--teal);font-size:12px;font-weight:700}
+  .empty{text-align:center;padding:28px 10px;color:var(--ink2)}
+  .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+  .err{border-color:var(--danger);color:var(--danger)}
+  .foot{color:var(--ink2);font-size:12px;text-align:center;margin-top:22px}
+  .skel{height:12px;border-radius:6px;background:var(--line);margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">M E D A D · مِداد</div>
+  <h1 id="h1">متابعة الطالب</h1>
+  <p class="sub" id="sub">جاري التحميل…</p>
+  <div id="out"></div>
+  <div class="foot">ده لينك خاص بيك. متبعتوش لحد تاني.</div>
+</div>
+<script>
+const SB='https://lrlwdktnlmfxhpwcnskn.supabase.co';
+const KEY='sb_publishable_nPTht0gtZDeKzJH1J4NpTA_Pfb-jbam';
+const out=document.getElementById('out');
+const h1=document.getElementById('h1');
+const sub=document.getElementById('sub');
+const token=new URLSearchParams(location.search).get('t')||'';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fail(msg,detail){
+  sub.textContent='';
+  out.innerHTML='<div class="card err"><b>'+esc(msg)+'</b>'+(detail?'<div class="meta">'+esc(detail)+'</div>':'')+'</div>';
+}
+
+function render(d){
+  h1.textContent='متابعة '+(d.guardian_name?('· '+d.guardian_name):'الطالب');
+  const kids=d.students||[];
+  if(!kids.length){
+    sub.textContent='';
+    out.innerHTML='<div class="card empty"><b>لسه مفيش طالب مربوط بحسابك</b>المدرس لسه ما ربطش أي طالب بالحساب ده. لما يربط، هتلاقي هنا امتحاناته ونتايجه.</div>';
+    return;
+  }
+  sub.textContent='الامتحانات والنتايج، بشكل مباشر.';
+  out.innerHTML=kids.map(k=>{
+    const ex=(k.exams||[]).map(e=>{
+      const hasScore=Number(e.total)>0;
+      return '<div class="exam"><div class="row"><span class="title">'+esc(e.title)+'</span>'+
+        (hasScore?'<span class="score">'+esc(e.best_score)+' / '+esc(e.total)+'</span>':'<span class="pill">لسه ماحلّش</span>')+'</div>'+
+        '<div class="meta">محاولات: '+esc(e.attempts_used)+' من '+esc(e.allowed)+
+        (e.last_at?(' · آخر محاولة: '+esc(new Date(e.last_at).toLocaleDateString('ar-EG'))):'')+'</div></div>';
+    }).join('');
+    return '<div class="card"><div class="row"><p class="kid">'+esc(k.name)+'</p>'+
+      (k.phone_tail?'<span class="tail">…'+esc(k.phone_tail)+'</span>':'')+'</div>'+
+      (ex||'<div class="meta" style="margin-top:8px">مفيش امتحانات لسه.</div>')+'</div>';
+  }).join('');
+}
+
+async function load(){
+  if(!token){ fail('اللينك ناقص','افتح اللينك اللي المدرس بعتهولك كامل.'); return; }
+  out.innerHTML='<div class="card"><div class="skel" style="width:60%"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:40%"></div></div>';
+  try{
+    const r=await fetch(SB+'/rest/v1/rpc/guardian_view',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})});
+    const d=await r.json();
+    if(!r.ok || !d || d.ok!==true){
+      fail('اللينك ده مش شغّال','ممكن يكون المدرس لغاه أو اللينك اتغيّر. اطلب منه يبعتهولك تاني.');
+      return;
+    }
+    render(d);
+  }catch(e){ fail('مش قادر أجيب البيانات','اتأكد من النت وجرب تاني.'); }
+}
+load();
+</script>
+</body>
+</html>
