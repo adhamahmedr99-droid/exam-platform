@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مِداد — الخصوصية</title>
+<meta name="description" content="إيه البيانات اللي بتتجمع، بتتخزن فين، ومين بيشوفها.">
+<meta name="theme-color" content="#FBF3E3">
+<style>
+:root{--ivory:#FBF3E3;--espresso:#2C211B;--ink:#3A2E27;--ink2:#6B5A4E;--rose:#D98F82;--rose-deep:#9E4F3B;--line:#E7D9C6;
+  --font:'IBM Plex Sans Arabic','Noto Sans Arabic','Cairo','Segoe UI',Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--ivory);color:var(--ink);line-height:1.85;font-size:16px;
+  background-image:radial-gradient(120% 60% at 100% 0%,#FFF9EE 0%,rgba(255,249,238,0) 55%)}
+a{color:var(--rose-deep);text-decoration:none}
+a:hover{text-decoration:underline}
+.lg-hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(251,243,227,.92)}
+.lg-brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--espresso);font-size:17px}
+.lg-brand svg{width:34px;height:34px;border-radius:10px;display:block}
+.lg-nav{display:flex;gap:16px;font-size:14px;font-weight:600}
+.lg-main{max-width:760px;margin:0 auto;padding:34px 18px 10px}
+.lg-kicker{margin:0 0 6px;font-size:12px;letter-spacing:.1em;font-weight:700;color:var(--rose-deep)}
+h1{font-size:30px;line-height:1.3;margin:0 0 6px;color:var(--espresso)}
+.lg-sub{margin:0 0 18px;color:var(--ink2);font-size:16.5px}
+.lg-note{margin:0 0 10px;padding:14px 16px;border-radius:14px;background:#FFF7E9;border:1px solid var(--line);font-size:14.5px;color:#5C4A3E}
+.lg-updated{margin:0 0 26px;font-size:12.5px;color:var(--ink2)}
+.lg-sect{margin:0 0 24px}
+.lg-sect h2{font-size:19px;margin:0 0 8px;color:var(--espresso)}
+.lg-sect p{margin:0 0 8px}
+.lg-cta{margin:28px 0 10px;padding:18px;border-radius:16px;background:#FFF7E9;border:1px solid var(--line)}
+.lg-cta p{margin:0 0 12px;font-size:15px}
+.btn{display:inline-block;background:var(--rose-deep);color:#FFF6EC;font-weight:700;padding:11px 20px;border-radius:999px;font-size:15px}
+.lg-ftr{border-top:1px solid var(--line);margin-top:26px;padding:20px 18px 34px;text-align:center;font-size:13px;color:var(--ink2)}
+.lg-ftr a{margin:0 6px}
+</style>
+</head>
+<body>
+<header class="lg-hdr"><a class="lg-brand" href="../site/"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#2C211B"/><rect x="124" y="112" width="264" height="288" rx="34" fill="#FBF3E3"/><path d="M330 112h24a34 34 0 0 1 34 34v220a34 34 0 0 1-34 34h-24z" fill="#E8D9C3"/><rect x="146" y="140" width="10" height="232" rx="5" fill="#2C211B" opacity=".28"/><path d="M248 112h40v186l-20-17-20 17z" fill="#F2B6A4"/><rect x="186" y="196" width="120" height="14" rx="7" fill="#2C211B" opacity=".22"/><rect x="186" y="234" width="80" height="14" rx="7" fill="#2C211B" opacity=".12"/></svg><span>مِداد</span></a><nav class="lg-nav"><a href="../site/">الموقع</a><a href="privacy.html">الخصوصية</a><a href="terms.html">الشروط</a></nav></header>
+<main class="lg-main">
+<p class="lg-kicker">مِداد · منصة امتحانات للمدرسين</p>
+<h1>الخصوصية</h1>
+<p class="lg-sub">إيه البيانات اللي بتتجمع، بتتخزن فين، ومين بيشوفها.</p>
+<p class="lg-note">دي شرح بسيط بالمصري لطريقة تعامل منصة مِداد مع البيانات، مكتوب علشان أي مدرس أو ولي أمر يفهمه من غير تعقيد. الصفحة دي بتتراجع وبتتحدّث مع نمو المنصة. مش ورقة قانونية معتمدة من محامي.</p>
+<p class="lg-updated">آخر تحديث: 7 ديسمبر 2026</p>
+<section class="lg-sect"><h2>إيه اللي بنجمعه</h2><p>من المدرس: إيميل الحساب والباسورد بتاعه.</p><p>من الطلبة، والبيانات دي المدرس هو اللي بيدخّلها: الاسم، رقم الواتساب، الصف، المجموعة، واسم ولي الأمر ورقمه لو المدرس حب يضيفهم.</p><p>من الامتحانات: إجابات الطالب، الدرجة، وسجل المحاولات.</p></section><section class="lg-sect"><h2>البيانات بتتخزن فين</h2><p>كل البيانات بتتخزن في قاعدة بيانات Postgres مستضافة على Supabase.</p><p>الطالب مالوش حساب على المنصة: بيدخل بكود بياخده من مدرسه، فمفيش إيميل ولا باسورد للطالب عندنا.</p></section><section class="lg-sect"><h2>رسائل الواتساب</h2><p>الرسائل بتتبعت من خلال WhatsApp Business Platform الرسمية التابعة لـ Meta.</p></section><section class="lg-sect"><h2>مين بيشوف بيانات الطلبة</h2><p>المدرس اللي دخّل البيانات، ومشغّل المنصة. مش بتظهر لحد تاني.</p><p>بيانات الطلبة مش بنستخدمها في أي تسويق، ومش بنبيعها، ومش بنشاركها مع أي طرف تالت.</p></section><section class="lg-sect"><h2>تصحيح أو حذف البيانات</h2><p>لو عايز تعرف إيه البيانات المسجلة عنك، أو تطلب تصحيحها أو حذفها، كلّمنا على واتساب 01282948205، وابعت اسم الحساب وطلبك. بنرد على الطلبات دي من نفس الرقم.</p></section><section class="lg-sect"><h2>تغييرات على الصفحة</h2><p>لو حصل أي تغيير في طريقة تعاملنا مع البيانات، هنكتبه هنا وهنغيّر تاريخ آخر تحديث فوق.</p></section>
+<div class="lg-cta"><p>أي سؤال، أو طلب تصحيح أو حذف بيانات: واتساب <bdi>01282948205</bdi></p><a class="btn" href="https://wa.me/201282948205">كلّمنا على واتساب</a></div>
+</main>
+<footer class="lg-ftr"><a href="../site/">الموقع</a>·<a href="privacy.html">الخصوصية</a>·<a href="terms.html">الشروط</a><p>حقوق مِداد 2026</p></footer>
+</body>
+</html>
