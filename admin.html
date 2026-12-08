@@ -70,17 +70,23 @@ function login(err){
   };
 }
 
-async function start(){
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) return login('');
-  if ((session.user.email||'').toLowerCase() !== ADMIN) {
-    app.innerHTML = `<div class="card"><b>الحساب ده مش حساب الأدمن.</b>
-      <p class="note">سجّل خروج وادخل بحساب ${esc(ADMIN)}</p>
-      <button class="ghost sm" id="out">خروج</button></div>`;
-    document.getElementById('out').onclick = async () => { await sb.auth.signOut(); login(''); };
-    return;
-  }
-  render();
+function notAdmin(){
+  app.innerHTML = `<div class="card"><b>الحساب ده مش حساب الأدمن.</b>
+    <p class="note">سجّل خروج وادخل بحساب ${esc(ADMIN)}</p>
+    <button class="ghost sm" id="out">خروج</button></div>`;
+  document.getElementById('out').onclick = async () => { await sb.auth.signOut(); login(''); };
+}
+
+function start(){
+  // Draw the login form straight away so the page is never blank while the
+  // session check runs; switch to the list only once we know there is a session.
+  login('');
+  sb.auth.getSession().then(({ data }) => {
+    const s = data && data.session;
+    if (!s) return;
+    if ((s.user.email || '').toLowerCase() !== ADMIN) return notAdmin();
+    render();
+  }).catch(() => {});
 }
 
 async function render(){
