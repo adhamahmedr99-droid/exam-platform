@@ -5,16 +5,16 @@
     "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.4/teacher-app-v3.4-arm32.apk",
     "abis": {
       "armeabi-v7a": {
-        "versionCode": 7018,
-        "versionName": "4.1.4",
-        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.4/teacher-arm32-v4.1.4.apk",
-        "sha256": "18ba8975937b9381b20fbc740f7ffea3558817c7eecfd3effeb1a64aaa3a8e77"
+        "versionCode": 7022,
+        "versionName": "4.2.1",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm32-v4.2.1.apk",
+        "sha256": "9e649c759db456f24ca9892f2e223d29d3a95575763cddcb2bf5a1edde29ab09"
       },
       "arm64-v8a": {
-        "versionCode": 8018,
-        "versionName": "4.1.4",
-        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.1.4/teacher-arm64-v4.1.4.apk",
-        "sha256": "085f07243eda40b6ed3f84cc22c22daa06884285988d1649077b431b90d6e8ed"
+        "versionCode": 8022,
+        "versionName": "4.2.1",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm64-v4.2.1.apk",
+        "sha256": "0438ff11b5cf31b6a9063450f346e5bdbb74fca228b4c6ff554392472a4be970"
       }
     }
   },
@@ -24,16 +24,16 @@
     "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.2/student-app-v3.2-arm64.apk",
     "abis": {
       "armeabi-v7a": {
-        "versionCode": 7020,
-        "versionName": "4.2.0",
-        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.2.0/student-arm32-v4.2.0.apk",
-        "sha256": "32161ce14460752b82ba1b23d356e08a28c72098a4e2b02bcfadad880c22dd4b"
+        "versionCode": 7022,
+        "versionName": "4.2.1",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm32-v4.2.1.apk",
+        "sha256": "b620a120fb212828d1a79ea7c022eb0101de9c6170d69225dfbe694b89349288"
       },
       "arm64-v8a": {
-        "versionCode": 8020,
-        "versionName": "4.2.0",
-        "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v4.2.0/student-arm64-v4.2.0.apk",
-        "sha256": "0fc1b7a3d9417a6e1da25ba047d0fc4b07ecd6d91595643af5263665cc4adaa3"
+        "versionCode": 8022,
+        "versionName": "4.2.1",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm64-v4.2.1.apk",
+        "sha256": "9947bf3c6b60b37197e6ba52f6cf9f131695245c4233a6ae392513fb2bfb74c2"
       }
     }
   }
