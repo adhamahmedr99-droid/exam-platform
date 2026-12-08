@@ -10,6 +10,7 @@
 body{margin:0;background:var(--ivory);color:var(--espresso);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.6}
 .wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
 h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;margin:22px 0 8px}
 .sub{color:var(--ink2);font-size:13px;margin:0 0 18px}
 .card{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;margin-bottom:10px}
@@ -21,14 +22,20 @@ button.sm{padding:8px 10px;font-size:13px;border-radius:10px}
 .chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#F0E5D3;color:#6b5a4a}
 .chip.paid{background:#E6F0E7;color:var(--ok)}
 .chip.free{background:#FBEFD6;color:#9A6B22}
+.chip.gold{background:#F6E3AE;color:#7A5A12}
+.chip.blue{background:#DCEEFB;color:#1667A8}
+.meta{color:var(--ink2);font-size:12.5px;margin-top:4px}
 .err{color:#A5524A;font-size:13px;margin-top:8px}
 .note{color:var(--ink2);font-size:12px;margin-top:6px}
+.stat{display:flex;gap:18px;flex-wrap:wrap}
+.stat b{font-size:19px;display:block}
+.stat span{color:var(--ink2);font-size:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>مِداد · لوحة الاشتراكات</h1>
-  <p class="sub">تفعيل اشتراك المدرسين بعد التحويل. الحساب الوحيد المسموح: حسابك.</p>
+  <p class="sub">تفعيل اشتراك المدرسين بعد التحويل، ومتابعة المشتركين والعلامة الزرقاء. الحساب الوحيد المسموح: حسابك.</p>
   <div id="app"></div>
 </div>
 <script type="module">
@@ -40,6 +47,11 @@ const app = document.getElementById('app');
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtDate(d){ if(!d) return ''; try { return new Date(d).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); } catch(e){ return d; } }
+function badgeChip(b){
+  if (b === 'gold') return '<span class="chip gold">صاحب المنصة · ذهبية</span>';
+  if (b === 'blue') return '<span class="chip blue">موثّق · زرقاء</span>';
+  return '<span class="chip">بدون علامة</span>';
+}
 
 function login(err){
   app.innerHTML = `<div class="card">
@@ -68,18 +80,42 @@ async function start(){
     document.getElementById('out').onclick = async () => { await sb.auth.signOut(); login(''); };
     return;
   }
-  list();
+  render();
 }
 
-async function list(){
+async function render(){
   app.innerHTML = '<div class="card">بتحمّل…</div>';
-  const { data, error } = await sb.from('teacher_plans').select('*').order('updated_at',{ascending:false});
-  if (error) {
-    app.innerHTML = `<div class="card"><b>مش قادر أقرا الجدول.</b><div class="err">${esc(error.message)}</div></div>`;
-    return;
-  }
-  const rows = data || [];
-  const cards = rows.map(r => {
+  const plansQ = await sb.from('teacher_plans').select('*').order('updated_at',{ascending:false});
+  const subsQ  = await sb.rpc('admin_subscribers');
+  const subs = Array.isArray(subsQ.data) ? subsQ.data : [];
+  const subsErr = subsQ.error ? subsQ.error.message : '';
+  const plans = plansQ.data || [];
+  const plansErr = plansQ.error ? plansQ.error.message : '';
+
+  const totalTeachers = subs.length;
+  const totalStudents = subs.reduce((a,r) => a + (r.students || 0), 0);
+  const paidCount = subs.filter(r => r.is_lifetime || (r.paid_until && new Date(r.paid_until) > new Date()) || (r.months_paid || 0) > 0).length;
+  const withGov = subs.filter(r => (r.governorate||'').trim() !== '').length;
+
+  const subCards = subs.map(r => {
+    const owner = r.badge === 'gold';
+    const until = r.is_lifetime ? 'بدون نهاية' : (r.paid_until ? 'لحد ' + fmtDate(r.paid_until) : 'مش مفعّل');
+    const from = r.last_paid_at ? fmtDate(r.last_paid_at) : '—';
+    const gov = (r.governorate||'').trim();
+    return `<div class="card">
+      <div class="who">${esc(r.name || r.phone || 'مدرس')} ${badgeChip(r.badge)}</div>
+      <div class="meta">${r.phone ? 'موبايل: ' + esc(r.phone) : 'موبايل: مش متسجل'} · المحافظة: ${gov ? esc(gov) : '<span style="color:#A5524A">مش محددة</span>'}</div>
+      <div class="meta">الباقة: ${esc(r.plan || '—')} · من ${esc(from)} · ${esc(until)}</div>
+      <div class="meta">شهور مدفوعة: ${r.months_paid || 0} · طلبة: ${r.students || 0} · امتحانات: ${r.exams || 0}</div>
+      ${owner ? '<p class="note">صاحب المنصة، العلامة الذهبية ثابتة.</p>' : `<div class="row">
+        <button class="sm" data-badge="granted" data-id="${esc(r.id)}">امنح الزرقاء</button>
+        <button class="sm ghost" data-badge="revoked" data-id="${esc(r.id)}">اسحب الزرقاء</button>
+        <button class="sm ghost" data-badge="auto" data-id="${esc(r.id)}">تلقائي</button>
+      </div>`}
+    </div>`;
+  }).join('');
+
+  const planCards = plans.map(r => {
     const paid = r.is_lifetime || (r.paid_until && new Date(r.paid_until) > new Date());
     const chip = r.is_lifetime ? '<span class="chip paid">مدى الحياة</span>' : (paid ? '<span class="chip paid">مفعّل</span>' : '<span class="chip free">مجاني</span>');
     const until = r.is_lifetime ? 'بدون نهاية' : (r.paid_until ? 'لحد ' + fmtDate(r.paid_until) : '—');
@@ -94,24 +130,50 @@ async function list(){
       </div>
     </div>`;
   }).join('');
-  app.innerHTML = `<div class="card"><b>${rows.length}</b> مدرس على المنصة
-      <p class="note">+٣٠ يوم بتحسب من آخر تاريخ مدفوع، مش من النهاردة.</p></div>` + cards;
 
+  app.innerHTML = `
+    <div class="card">
+      <div class="stat">
+        <div><b>${totalTeachers}</b><span>مدرس على المنصة</span></div>
+        <div><b>${paidCount}</b><span>عليهم باقة مفعّلة</span></div>
+        <div><b>${totalStudents}</b><span>طالب مسجّل</span></div>
+        <div><b>${withGov}/${totalTeachers}</b><span>كتبوا محافظتهم</span></div>
+      </div>
+      <p class="note">المحافظة بتتكتب من المدرس نفسه في التطبيق، ولسه نازلة في النسخة الجديدة. اللي مش كاتبها بيظهر «مش محددة».</p>
+      ${subsErr ? `<div class="err">مش قادر أقرا قايمة المشتركين: ${esc(subsErr)}</div>` : ''}
+    </div>
+
+    <h2>المشتركون</h2>
+    ${subCards || '<div class="card">مفيش مشتركين لسه.</div>'}
+
+    <h2>تفعيل الاشتراك</h2>
+    <div class="card"><b>${plans.length}</b> صف في جدول الاشتراكات
+      <p class="note">+٣٠ يوم بتحسب من آخر تاريخ مدفوع، مش من النهاردة.</p>
+      ${plansErr ? `<div class="err">${esc(plansErr)}</div>` : ''}
+    </div>
+    ${planCards}`;
+
+  app.querySelectorAll('[data-badge]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc('admin_set_badge', { p_teacher: b.dataset.id, p_state: b.dataset.badge });
+    if (error) { alert('حصلت مشكلة: ' + error.message); b.disabled = false; return; }
+    render();
+  });
   app.querySelectorAll('[data-add]').forEach(b => b.onclick = async () => {
     const id = b.dataset.id, days = +b.dataset.add;
-    const row = rows.find(x => x.teacher_id === id) || {};
+    const row = plans.find(x => x.teacher_id === id) || {};
     const base = row.paid_until && new Date(row.paid_until) > new Date() ? new Date(row.paid_until) : new Date();
     const until = new Date(base.getTime() + days*86400000).toISOString();
     await sb.from('teacher_plans').update({ paid_until: until, plan: 'pro', is_lifetime: false, updated_at: new Date().toISOString() }).eq('teacher_id', id);
-    list();
+    render();
   });
   app.querySelectorAll('[data-life]').forEach(b => b.onclick = async () => {
     await sb.from('teacher_plans').update({ is_lifetime: true, plan: 'lifetime', paid_until: null, updated_at: new Date().toISOString() }).eq('teacher_id', b.dataset.id);
-    list();
+    render();
   });
   app.querySelectorAll('[data-free]').forEach(b => b.onclick = async () => {
     await sb.from('teacher_plans').update({ is_lifetime: false, plan: 'free', paid_until: null, updated_at: new Date().toISOString() }).eq('teacher_id', b.dataset.id);
-    list();
+    render();
   });
 }
 
