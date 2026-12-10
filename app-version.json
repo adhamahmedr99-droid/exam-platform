@@ -5,16 +5,16 @@
     "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.4/teacher-app-v3.4-arm32.apk",
     "abis": {
       "armeabi-v7a": {
-        "versionCode": 7025,
-        "versionName": "4.3.1",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm32-v4.3.1.apk",
-        "sha256": "da6317326bce042ee4ddb2875a17bc637465ed3b97e605972e499beeb573c233"
+        "versionCode": 8026,
+        "versionName": "4.3.2",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm32-v4.3.2.apk",
+        "sha256": "ec9ce0957dfd5131ce25cdeb7dcf5600346e34f20093aa76e433cffe0527f642"
       },
       "arm64-v8a": {
-        "versionCode": 8025,
-        "versionName": "4.3.1",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm64-v4.3.1.apk",
-        "sha256": "6583d30692f3e6fc403d613c30c2469c31ac4bef935739b7428e566391043f05"
+        "versionCode": 8026,
+        "versionName": "4.3.2",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm64-v4.3.2.apk",
+        "sha256": "2428024d3923fd76fe504ec13fb574ad1a2f7c9fa3ad22739b0fa7f1c83f3e0b"
       }
     }
   },
