@@ -5,16 +5,16 @@
     "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.4/teacher-app-v3.4-arm32.apk",
     "abis": {
       "armeabi-v7a": {
-        "versionCode": 8029,
-        "versionName": "4.3.5",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm32-v4.3.5.apk",
-        "sha256": "71376e26a3ed954ca6853265ce9cbe9e068501769e12cf2b2f53ffcfedefe604"
+        "versionCode": 8031,
+        "versionName": "4.3.6",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm32-v4.3.6.apk",
+        "sha256": "2256ae6fd2108d91fdbdcb83ad1b7a553a1824aaed6968d9ed23ce2ea49c5931"
       },
       "arm64-v8a": {
-        "versionCode": 8029,
-        "versionName": "4.3.5",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm64-v4.3.5.apk",
-        "sha256": "c52535e2aed33e99c36dba0b72a52a93ce0124db8a57f1ff434f31dbd3dc6988"
+        "versionCode": 8031,
+        "versionName": "4.3.6",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm64-v4.3.6.apk",
+        "sha256": "ce60c846c5d8fd5ad331f1682ad46291ab14336af18d25a05e6fdffa00638484"
       }
     }
   },
@@ -24,16 +24,16 @@
     "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.2/student-app-v3.2-arm64.apk",
     "abis": {
       "armeabi-v7a": {
-        "versionCode": 8030,
-        "versionName": "4.3.1",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm32-v4.3.1.apk",
-        "sha256": "7e3d53864ca7450f10b107c41685c586cff18d11ec92a8c4dc4c711efe00d1f6"
+        "versionCode": 7025,
+        "versionName": "4.3.0",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm32-v4.3.0.apk",
+        "sha256": "c4fc5eed52150c92f7f7779676c63680e1f4e3ce689bfae20a761b2211b9f3d8"
       },
       "arm64-v8a": {
-        "versionCode": 8030,
-        "versionName": "4.3.1",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm64-v4.3.1.apk",
-        "sha256": "1c392aaec8e1c6cf294a10baea47ef58f9a7ff68bb205c6356ebb5f675d16b4c"
+        "versionCode": 8025,
+        "versionName": "4.3.0",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm64-v4.3.0.apk",
+        "sha256": "ec6cd40cc18093776d0fda7fbb511609e9d27f5b757328d9c050a77d82d279a6"
       }
     }
   }
