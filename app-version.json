@@ -24,16 +24,16 @@
     "apk": "https://github.com/adhamahmedr99-droid/exam-platform/releases/download/v3.2/student-app-v3.2-arm64.apk",
     "abis": {
       "armeabi-v7a": {
-        "versionCode": 8030,
-        "versionName": "4.3.1",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm32-v4.3.1.apk",
-        "sha256": "7e3d53864ca7450f10b107c41685c586cff18d11ec92a8c4dc4c711efe00d1f6"
+        "versionCode": 9033,
+        "versionName": "4.3.2",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm32-v4.3.2.apk",
+        "sha256": "023015c95a087bdcc9d72e5ac80dae34b28174ca2f1db8cd737b2aaee0de799a"
       },
       "arm64-v8a": {
-        "versionCode": 8030,
-        "versionName": "4.3.1",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm64-v4.3.1.apk",
-        "sha256": "1c392aaec8e1c6cf294a10baea47ef58f9a7ff68bb205c6356ebb5f675d16b4c"
+        "versionCode": 10033,
+        "versionName": "4.3.2",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm64-v4.3.2.apk",
+        "sha256": "4ad8e95c1cc64de314dd268e7a60db9b41e17a35ada165e501c127f7cb328c48"
       }
     }
   }
