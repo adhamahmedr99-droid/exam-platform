@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'src/core.dart';
@@ -28,6 +29,7 @@ void main() async {
         ),
       );
   await initSupabase();
+  unawaited(pingInstallOnce('teacher')); // fire and forget: never blocks start
   await loadDarkMode();
   runApp(const TeacherApp());
 }

@@ -666,3 +666,31 @@ class AppFrame extends StatelessWidget {
         ),
       );
 }
+
+// ---------- Install analytics: one row per install, first open ----------
+// Privacy: a random id generated on the device, the app name and the version.
+// No device fingerprint, no advertising id, no location from the phone. The
+// server derives country/city from the request IP and keeps nothing else.
+Future<void> pingInstallOnce(String app) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    var id = prefs.getString('medad_install_id_v1');
+    if (id == null || id.length < 32) {
+      final rnd = Random.secure();
+      id = List<int>.generate(16, (_) => rnd.nextInt(256))
+          .map((b) => b.toRadixString(16).padLeft(2, '0'))
+          .join();
+      await prefs.setString('medad_install_id_v1', id);
+    }
+    final info = await PackageInfo.fromPlatform();
+    await sb
+        .rpc('log_install', params: {
+          'p_install_id': id,
+          'p_app': app,
+          'p_version': '${info.version}+${info.buildNumber}',
+        })
+        .timeout(const Duration(seconds: 10));
+  } catch (_) {
+    // Silent on purpose: a dead network must never block or slow app start.
+  }
+}

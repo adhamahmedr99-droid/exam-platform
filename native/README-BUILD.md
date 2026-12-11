@@ -50,3 +50,11 @@ stopped at the 26 Nov v4.0 snapshot and cost us the ability to rebuild for two w
 - This tree was reconstructed from the build agent's recorded edits and verified with
   `flutter analyze` (0 errors) and against the shipped APKs' string tables. If you change it,
   commit it — that is the whole point of this folder.
+
+## What the first build taught us
+The 26 Nov snapshot never carried the Android `res/` tree, so the first build failed on
+`style/LaunchTheme`, `style/NormalTheme`, `drawable/launch_background` and `mipmap/ic_launcher`.
+All of it was rebuilt: `values/styles.xml` and `values-night/styles.xml` plus the launch
+drawables come from the standard Flutter template, and `mipmap-*/ic_launcher.png` are generated
+from the Midad logo at the repo root. Nothing in `res/` is app-specific, but treat it as
+reconstructed rather than original.

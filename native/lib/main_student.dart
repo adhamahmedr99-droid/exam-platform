@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'src/core.dart';
 import 'student/landing.dart';
@@ -5,6 +6,7 @@ import 'student/landing.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initSupabase();
+  unawaited(pingInstallOnce('student')); // fire and forget: never blocks start
   await loadDarkMode();
   runApp(const StudentApp());
 }
