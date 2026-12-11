@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مِداد · مين نزّل التطبيق</title>
+<style>
+:root{--ivory:#FBF3E3;--cream:#FFFDF9;--espresso:#2C211B;--ink2:#82766E;--rose:#D98F82;--ok:#4E7A5E;--line:rgba(44,33,27,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--espresso);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;margin:22px 0 8px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 18px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;margin-bottom:10px}
+button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--espresso);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--espresso);border:1px solid var(--line)}
+button.sm{padding:8px 10px;font-size:13px;border-radius:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.err{color:#A5524A;font-size:13px;margin-top:8px}
+.note{color:var(--ink2);font-size:12px;margin-top:6px}
+.stat{display:flex;gap:18px;flex-wrap:wrap}
+.stat b{font-size:19px;display:block}
+.stat span{color:var(--ink2);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:80px;margin-top:18px}
+.bars div{flex:1;background:var(--rose);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bars div span{position:absolute;top:-15px;right:0;left:0;text-align:center;font-size:9px;color:var(--ink2)}
+.axis{display:flex;justify-content:space-between;color:var(--ink2);font-size:11px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:6px 2px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:left;color:var(--ink2)}
+.warn{background:#FFF6E3;border:1px solid #EAD9B4;border-radius:14px;padding:12px;font-size:12.5px;color:#6b5326;margin-bottom:14px}
+a{color:var(--espresso)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مِداد · مين نزّل التطبيق</h1>
+  <p class="sub">تنزيلات التطبيق، والاستخدام الفعلي من بيانات المنصة. الحساب الوحيد المسموح: حسابك.</p>
+  <div id="app"></div>
+</div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient('https://lrlwdktnlmfxhpwcnskn.supabase.co','sb_publishable_nPTht0gtZDeKzJH1J4NpTA_Pfb-jbam');
+const ADMIN = 'adhamahmedr99@gmail.com';
+const app = document.getElementById('app');
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDay = d => { try { return new Date(d).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}); } catch(e){ return d; } };
+const bars = (rows,key='n') => {
+  if (!rows || !rows.length) return '<p class="note">مفيش بيانات في المدة دي.</p>';
+  const mx = rows.reduce((m,r)=>Math.max(m,r[key]||0),0) || 1;
+  return `<div class="bars">${rows.map(r=>`<div style="height:${Math.round((r[key]/mx)*100)}%" title="${esc(fmtDay(r.d))}: ${r[key]}"><span>${r[key]>0?r[key]:''}</span></div>`).join('')}</div>
+  <div class="axis"><span>${esc(fmtDay(rows[0].d))}</span><span>${esc(fmtDay(rows[rows.length-1].d))}</span></div>`;
+};
+
+function login(err){
+  app.innerHTML = `<div class="card">
+    <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
+    <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
+    <button id="go">دخول</button><div class="err">${esc(err||'')}</div>
+    <p class="note">ادخل بحساب المدرّس بتاعك على مِداد.</p></div>`;
+  document.getElementById('go').onclick = async () => {
+    const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value });
+    if (error) return login('الدخول مش مظبوط. جرّب تاني.');
+    start();
+  };
+}
+function notAdmin(){
+  app.innerHTML = `<div class="card"><b>الحساب ده مش حساب الأدمن.</b><p class="note">ادخل بحساب ${esc(ADMIN)}</p>
+    <button class="ghost sm" id="out">خروج</button></div>`;
+  document.getElementById('out').onclick = async () => { await sb.auth.signOut(); login(''); };
+}
+function start(){
+  login('');
+  sb.auth.getSession().then(({ data }) => {
+    const s = data && data.session; if (!s) return;
+    if ((s.user.email||'').toLowerCase() !== ADMIN) return notAdmin();
+    render();
+  }).catch(()=>{});
+}
+
+async function render(){
+  app.innerHTML = '<div class="card">بتحمّل…</div>';
+  const { data, error } = await sb.rpc('admin_app_stats', { p_days: 30 });
+  if (error) {
+    app.innerHTML = `<div class="card"><b>مش قادر أقرا الأرقام.</b><div class="err">${esc(error.message)}</div>
+      <button class="ghost sm" id="out">خروج</button></div>`;
+    document.getElementById('out').onclick = async () => { await sb.auth.signOut(); login(''); };
+    return;
+  }
+  const d = data || {}; const dl = d.downloads || {}; const ins = d.installs || {}; const u = d.usage || {};
+  const verRows = (dl.versions||[]).map(r=>`<tr><td>${esc(r.app==='teacher'?'المدرّس':'الطالب')}</td><td>${esc(r.v)}</td><td>${esc(r.abi||'')}</td><td>${r.n}</td></tr>`).join('');
+  const placeRows = (dl.places||[]).map(r=>`<tr><td>${esc(r.city||'—')}</td><td>${esc(r.country||'—')}</td><td>${r.n}</td></tr>`).join('');
+  const govRows = (u.govs||[]).map(r=>`<tr><td>${esc(r.g)}</td><td>${r.n}</td></tr>`).join('');
+
+  app.innerHTML = `
+  <div class="warn">
+    <b>اقرا ده الأول:</b> التطبيق مش على جوجل بلاي، فمفيش حاجة بتبلّغنا بالتثبيت لوحدها.
+    «التنزيلات» بتتحسب من الرابط اللي بيعدّي على السيرفر، والعدّ بدأ من <b>${dl.first_at ? new Date(dl.first_at).toLocaleDateString('ar-EG') : 'دلوقتي'}</b>، فأي تنزيل قبل كده مش محسوب.
+    «الاستخدام» من بيانات المنصة نفسها (امتحانات ومحاولات)، وهو أدق حاجة عندنا دلوقتي.
+    المكان تقديري على مستوى المدينة من عنوان الإنترنت، ومش دقيق: ممكن حد من قرية يطلع «القاهرة».
+  </div>
+
+  <h2>التنزيلات</h2>
+  <div class="card">
+    <div class="stat">
+      <div><b>${dl.total||0}</b><span>إجمالي التنزيلات</span></div>
+      <div><b>${dl.teacher||0}</b><span>تطبيق المدرّس</span></div>
+      <div><b>${dl.student||0}</b><span>تطبيق الطالب</span></div>
+      <div><b>${dl.last7||0}</b><span>آخر ٧ أيام</span></div>
+    </div>
+    <p class="note">آخر ٣٠ يوم</p>
+    ${bars(dl.by_day||[])}
+    ${verRows?`<table style="margin-top:10px">${verRows}</table>`:''}
+    <p class="note">${(dl.unknown_geo||0)} تنزيل مكانه مش معروف من عنوان الإنترنت.</p>
+  </div>
+
+  <h2>هم منين</h2>
+  <div class="card">${placeRows?`<table>${placeRows}</table>`:'<p class="note">لسه مفيش تنزيلات متسجلة.</p>'}
+    <p class="note">تقدير من عنوان الإنترنت وقت التنزيل، مش مكان دقيق، ومش بنسجّل أي حاجة عن الجهاز.</p></div>
+
+  <h2>الاستخدام على المنصة (آخر ٣٠ يوم)</h2>
+  <div class="card">
+    <div class="stat">
+      <div><b>${u.teachers||0}</b><span>حساب مدرّس</span></div>
+      <div><b>${u.active_teachers||0}</b><span>مدرّس نشط</span></div>
+      <div><b>${u.students||0}</b><span>طالب على القوايم</span></div>
+      <div><b>${u.exams||0}</b><span>امتحان (${u.published||0} منشور)</span></div>
+      <div><b>${u.attempts||0}</b><span>محاولة تسليم</span></div>
+    </div>
+    <p class="note">«نشط» = عمل امتحان أو اتسلّم له امتحان في المدة دي.</p>
+    <p class="note" style="margin-top:14px">تسليمات يوم بيوم</p>
+    ${bars(u.attempts_by_day||[])}
+  </div>
+
+  <h2>محافظات المدرسين</h2>
+  <div class="card">
+    ${govRows?`<table>${govRows}</table>`:`<p class="note">محدش كتب محافظته لسه (${u.teachers_with_gov||0} من ${u.teachers||0}). الخانة اختيارية في إعدادات التطبيق، وأول ما حد يكتبها هتظهر هنا.</p>`}
+  </div>
+
+  <h2>التثبيتات على الأجهزة</h2>
+  <div class="card">
+    <div class="stat"><div><b>${ins.total||0}</b><span>تثبيت متسجل</span></div><div><b>${ins.last7||0}</b><span>فتحوا آخر ٧ أيام</span></div></div>
+    <p class="note">العدّ ده محتاج نسخة جديدة من التطبيقات فيها إشارة أول فتح، ولسه مانزلتش. لحد ساعتها الرقم صفر، والتنزيلات فوق هي اللي بتتحسب.</p>
+  </div>
+
+  <div class="row">
+    <a href="admin.html"><button class="ghost sm">لوحة الاشتراكات</button></a>
+    <button class="ghost sm" id="refresh">تحديث</button>
+    <button class="ghost sm" id="out">خروج</button>
+  </div>
+  <p class="note">آخر تحديث: ${d.generated_at?new Date(d.generated_at).toLocaleString('ar-EG'):'—'}</p>`;
+  document.getElementById('refresh').onclick = render;
+  document.getElementById('out').onclick = async () => { await sb.auth.signOut(); login(''); };
+}
+start();
+</script>
+</body>
+</html>
