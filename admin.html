@@ -117,10 +117,7 @@ function start(){
 
 async function render(){
   app.innerHTML = '<div class="card">بتحمّل…</div>';
-  const plansQ = await sb.from('teacher_plans').select('*').order('updated_at',{ascending:false});
   const subsQ  = await sb.rpc('admin_subscriptions');
-  const plans  = plansQ.data || [];
-  const plansErr = plansQ.error ? plansQ.error.message : '';
   const subsErr  = subsQ.error ? subsQ.error.message : '';
   const d = subsQ.data || {};
   const t = d.totals || {};
@@ -159,21 +156,16 @@ async function render(){
     </div>`;
   }).join('');
 
-  const planCards = plans.map(r => {
-    const paid = r.is_lifetime || (r.paid_until && new Date(r.paid_until) > new Date());
-    const chip = r.is_lifetime ? '<span class="chip paid">مدى الحياة</span>' : (paid ? '<span class="chip paid">مفعّل</span>' : '<span class="chip free">مجاني</span>');
-    const until = r.is_lifetime ? 'بدون نهاية' : (r.paid_until ? 'لحد ' + fmtDate(r.paid_until) : '—');
-    return `<div class="card">
-      <div class="who">${esc(r.email || r.teacher_id)}</div>
-      <div style="margin-top:6px">${chip} <span class="note">${esc(until)}</span></div>
+  const actCards = rows.map(r => `<div class="card">
+      <div class="who">${esc(r.name || 'مدرس')} ${stateChip(r.state)}</div>
+      <div class="meta">${r.email ? esc(r.email) + ' · ' : ''}الباقة: ${esc(planName(r.plan))}${r.period_end ? (' · لحد ' + esc(fmtDate(r.period_end))) : (r.state === 'lifetime' ? ' · بدون نهاية' : '')}</div>
       <div class="row">
-        <button class="sm" data-add="30" data-id="${esc(r.teacher_id)}">+٣٠ يوم</button>
-        <button class="sm" data-add="365" data-id="${esc(r.teacher_id)}">+سنة</button>
-        <button class="sm" data-life="1" data-id="${esc(r.teacher_id)}">مدى الحياة</button>
-        <button class="sm ghost" data-free="1" data-id="${esc(r.teacher_id)}">إرجاع لمجاني</button>
+        <button class="sm" data-plan="monthly" data-id="${esc(r.id)}">+٣٠ يوم</button>
+        <button class="sm" data-plan="yearly" data-id="${esc(r.id)}">+سنة</button>
+        <button class="sm" data-plan="lifetime" data-id="${esc(r.id)}">مدى الحياة</button>
+        <button class="sm ghost" data-free="1" data-id="${esc(r.id)}">إرجاع لمجاني</button>
       </div>
-    </div>`;
-  }).join('');
+    </div>`).join('');
 
   app.innerHTML = `
     <div class="card">
@@ -203,11 +195,10 @@ async function render(){
     ${subCards || '<div class="card">مفيش حسابات لسه.</div>'}
 
     <h2>تفعيل الاشتراك</h2>
-    <div class="card"><b>${plans.length}</b> صف في جدول الاشتراكات
-      <p class="note">+٣٠ يوم بتحسب من آخر تاريخ مدفوع، مش من النهاردة.</p>
-      ${plansErr ? `<div class="err">${esc(plansErr)}</div>` : ''}
+    <div class="card">
+      <p class="note" style="margin:0">+٣٠ يوم و+سنة بيتحسبوا من آخر تاريخ مدفوع (أو من النهاردة لو الاشتراك منتهي). «مدى الحياة» بتفتح الحساب من غير تاريخ انتهاء، و«إرجاع لمجاني» بتمسح الفترة خالص.</p>
     </div>
-    ${planCards}
+    ${actCards || '<div class="card">مفيش حسابات لسه.</div>'}
 
     <div class="row">
       <a href="installs.html"><button class="ghost sm">مين نزّل التطبيق</button></a>
@@ -225,20 +216,20 @@ async function render(){
     if (error) { alert('حصلت مشكلة: ' + error.message); b.disabled = false; return; }
     render();
   });
-  app.querySelectorAll('[data-add]').forEach(b => b.onclick = async () => {
-    const id = b.dataset.id, days = +b.dataset.add;
-    const row = plans.find(x => x.teacher_id === id) || {};
-    const base = row.paid_until && new Date(row.paid_until) > new Date() ? new Date(row.paid_until) : new Date();
-    const until = new Date(base.getTime() + days*86400000).toISOString();
-    await sb.from('teacher_plans').update({ paid_until: until, plan: 'pro', is_lifetime: false, updated_at: new Date().toISOString() }).eq('teacher_id', id);
-    render();
-  });
-  app.querySelectorAll('[data-life]').forEach(b => b.onclick = async () => {
-    await sb.from('teacher_plans').update({ is_lifetime: true, plan: 'lifetime', paid_until: null, updated_at: new Date().toISOString() }).eq('teacher_id', b.dataset.id);
+  app.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
+    const plan = b.dataset.plan;
+    if (plan === 'lifetime' && !confirm('تخلي الحساب مدى الحياة من غير تاريخ انتهاء؟')) return;
+    b.disabled = true;
+    const { data, error } = await sb.rpc('admin_set_plan', { p_teacher: b.dataset.id, p_plan: plan });
+    const ok = !error && data && data.ok === true;
+    if (!ok) { alert('حصلت مشكلة: ' + (error ? error.message : ((data && data.error) || 'مش معروف'))); b.disabled = false; return; }
     render();
   });
   app.querySelectorAll('[data-free]').forEach(b => b.onclick = async () => {
-    await sb.from('teacher_plans').update({ is_lifetime: false, plan: 'free', paid_until: null, updated_at: new Date().toISOString() }).eq('teacher_id', b.dataset.id);
+    b.disabled = true;
+    const { data, error } = await sb.rpc('admin_free_plan', { p_teacher: b.dataset.id });
+    const ok = !error && data && data.ok === true;
+    if (!ok) { alert('حصلت مشكلة: ' + (error ? error.message : ((data && data.error) || 'مش معروف'))); b.disabled = false; return; }
     render();
   });
 }
