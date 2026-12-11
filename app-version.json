@@ -7,13 +7,13 @@
       "armeabi-v7a": {
         "versionCode": 9032,
         "versionName": "4.3.7",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm32-v4.3.7.apk",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/functions/v1/dl?a=teacher&abi=arm32&v=4.3.7",
         "sha256": "331f61329badf57c3897b77b2cccb1365e8dfcf46845b83238a0cab3de332ff2"
       },
       "arm64-v8a": {
         "versionCode": 10032,
         "versionName": "4.3.7",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/teacher-arm64-v4.3.7.apk",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/functions/v1/dl?a=teacher&abi=arm64&v=4.3.7",
         "sha256": "1b8de066bc5b27fe18315266605b1cfd2d04a0fcaf664a513973e8f8125d66cd"
       }
     }
@@ -26,15 +26,11 @@
       "armeabi-v7a": {
         "versionCode": 9033,
         "versionName": "4.3.2",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm32-v4.3.2.apk",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/functions/v1/dl?a=student&abi=arm32&v=4.3.2",
         "sha256": "023015c95a087bdcc9d72e5ac80dae34b28174ca2f1db8cd737b2aaee0de799a"
       },
       "arm64-v8a": {
         "versionCode": 10033,
         "versionName": "4.3.2",
-        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/storage/v1/object/public/releases/student-arm64-v4.3.2.apk",
+        "apk": "https://lrlwdktnlmfxhpwcnskn.supabase.co/functions/v1/dl?a=student&abi=arm64&v=4.3.2",
         "sha256": "4ad8e95c1cc64de314dd268e7a60db9b41e17a35ada165e501c127f7cb328c48"
-      }
-    }
-  }
-}
