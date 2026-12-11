@@ -160,7 +160,7 @@ async function render(){
       <div class="who">${esc(r.name || 'مدرس')} ${stateChip(r.state)}</div>
       <div class="meta">${r.email ? esc(r.email) + ' · ' : ''}الباقة: ${esc(planName(r.plan))}${r.period_end ? (' · لحد ' + esc(fmtDate(r.period_end))) : (r.state === 'lifetime' ? ' · بدون نهاية' : '')}</div>
       <div class="row">
-        <button class="sm" data-plan="monthly" data-id="${esc(r.id)}">+٣٠ يوم</button>
+        <button class="sm" data-plan="monthly" data-id="${esc(r.id)}">+شهر</button>
         <button class="sm" data-plan="yearly" data-id="${esc(r.id)}">+سنة</button>
         <button class="sm" data-plan="lifetime" data-id="${esc(r.id)}">مدى الحياة</button>
         <button class="sm ghost" data-free="1" data-id="${esc(r.id)}">إرجاع لمجاني</button>
@@ -196,7 +196,7 @@ async function render(){
 
     <h2>تفعيل الاشتراك</h2>
     <div class="card">
-      <p class="note" style="margin:0">+٣٠ يوم و+سنة بيتحسبوا من آخر تاريخ مدفوع (أو من النهاردة لو الاشتراك منتهي). «مدى الحياة» بتفتح الحساب من غير تاريخ انتهاء، و«إرجاع لمجاني» بتمسح الفترة خالص.</p>
+      <p class="note" style="margin:0">+شهر و+سنة بيتحسبوا من آخر تاريخ مدفوع (أو من النهاردة لو الاشتراك منتهي). «مدى الحياة» بتفتح الحساب من غير تاريخ انتهاء، و«إرجاع لمجاني» بتمسح الفترة خالص.</p>
     </div>
     ${actCards || '<div class="card">مفيش حسابات لسه.</div>'}
 
