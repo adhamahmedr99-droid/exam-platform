@@ -9,4 +9,9 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          curl -fsS "https://lrlwdktnlmfxhpwcnskn.supabase.co/rest/v1/profiles?select=id&limit=1" -H "apikey: sb_publishable_nPTht0gtZDeKzJH1J4NpTA_Pfb-jbam"
+          status=$(curl -sS -o /dev/null -w "%{http_code}" "https://lrlwdktnlmfxhpwcnskn.supabase.co/rest/v1/profiles?select=id&limit=1" -H "apikey: sb_publishable_nPTht0gtZDeKzJH1J4NpTA_Pfb-jbam")
+          if [ "$status" -ge 500 ]; then
+            echo "Supabase returned HTTP $status"
+            exit 1
+          fi
+          echo "Supabase is awake (HTTP $status)"
